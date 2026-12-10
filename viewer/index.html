@@ -481,7 +481,7 @@
       <section class="panel result" aria-labelledby="result-heading">
         <div class="panel-heading">
           <h3 id="result-heading">Generated catalog views</h3>
-          <span class="count">4 views</span>
+          <span id="result-count" class="count"></span>
         </div>
         <div id="result-grid" class="photo-grid"></div>
       </section>
@@ -525,7 +525,7 @@
               { id: "IMG_2897", label: "Rear hem and side tab" },
               { id: "IMG_2898", label: "Inside collar" }
             ],
-            resultVersions: { front: 3, "three-quarter-front": 3, back: 2, "collar-detail": 2 }
+            resultVersions: { front: 4, "three-quarter-front": 4, back: 3, "collar-detail": 3, "pocket-detail": 1 }
           },
           "dark-brown": { label: "Dark brown", sources: 7 }
         }
@@ -569,7 +569,8 @@
       { key: "front", label: "Front" },
       { key: "three-quarter-front", label: "Three-quarter front" },
       { key: "back", label: "Rear" },
-      { key: "collar-detail", label: "Collar detail" }
+      { key: "collar-detail", label: "Collar detail" },
+      { key: "pocket-detail", label: "Pocket detail", optional: true }
     ];
 
     const modelSelect = document.querySelector("#model-select");
@@ -577,6 +578,7 @@
     const sourceGrid = document.querySelector("#source-grid");
     const resultGrid = document.querySelector("#result-grid");
     const sourceCount = document.querySelector("#source-count");
+    const resultCount = document.querySelector("#result-count");
     const selectionTitle = document.querySelector("#selection-title");
     const selectionSummary = document.querySelector("#selection-summary");
 
@@ -685,17 +687,20 @@
         group: "Source photography"
       }));
 
-      const results = resultViews.map(view => ({
-        src: resultPath(activeModel, activeColor, view.key, color.resultVersions?.[view.key] ?? 1),
-        label: view.label,
-        alt: `${model.label}, ${color.label}, generated ${view.label.toLowerCase()} view`,
-        group: "Generated catalog views"
-      }));
+      const results = resultViews
+        .filter(view => !view.optional || color.resultVersions?.[view.key])
+        .map(view => ({
+          src: resultPath(activeModel, activeColor, view.key, color.resultVersions?.[view.key] ?? 1),
+          label: view.label,
+          alt: `${model.label}, ${color.label}, generated ${view.label.toLowerCase()} view`,
+          group: "Generated catalog views"
+        }));
 
       const photoLabel = sources.length === 1 ? "photo" : "photos";
       selectionTitle.textContent = `${model.label} — ${color.label}`;
       selectionSummary.textContent = `${sources.length} source ${photoLabel} · ${results.length} generated views`;
       sourceCount.textContent = `${sources.length} ${photoLabel}`;
+      resultCount.textContent = `${results.length} views`;
 
       lightboxItems = [...sources, ...results];
       sourceGrid.replaceChildren(...sources.map((item, i) => imageCard(item, i, "source")));

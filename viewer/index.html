@@ -513,7 +513,20 @@
         label: "Biker quilted",
         colors: {
           "black": { label: "Black", sources: 1 },
-          "cognac": { label: "Cognac", sources: 15 },
+          "cognac": {
+            label: "Cognac",
+            sourcePhotos: [
+              { id: "IMG_3055", label: "Front on mannequin" },
+              { id: "IMG_2890", label: "Flat front" },
+              { id: "IMG_3057", label: "Three-quarter front" },
+              { id: "IMG_3066", label: "Rear" },
+              { id: "IMG_2891", label: "Collar and shoulder" },
+              { id: "IMG_2896", label: "Pocket zipper" },
+              { id: "IMG_2897", label: "Rear hem and side tab" },
+              { id: "IMG_2898", label: "Inside collar" }
+            ],
+            resultVersions: { front: 3, "three-quarter-front": 2, back: 2, "collar-detail": 2 }
+          },
           "dark-brown": { label: "Dark brown", sources: 7 }
         }
       },
@@ -591,12 +604,12 @@
       return String(number).padStart(2, "0");
     }
 
-    function sourcePath(model, color, index) {
-      return `source-previews/${model}/${color}/${model}_${color}_${pad(index)}.jpg`;
+    function sourcePath(model, color, id) {
+      return `source-previews/${model}/${color}/${model}_${color}_${id}.jpg`;
     }
 
-    function resultPath(model, color, view) {
-      return `../generated/${model}/${color}/${model}_${color}_${view}_v1.png`;
+    function resultPath(model, color, view, version) {
+      return `../generated/${model}/${color}/${model}_${color}_${view}_v${version}.png`;
     }
 
     function imageCard(item, index, kind) {
@@ -624,7 +637,7 @@
       const primary = document.createElement("strong");
       primary.textContent = item.label;
       const secondary = document.createElement("span");
-      secondary.textContent = kind === "source" ? `Photo ${pad(item.number)}` : "Generated";
+      secondary.textContent = kind === "source" ? item.caption : "Generated";
       meta.append(primary, secondary);
 
       article.append(button, meta);
@@ -658,24 +671,31 @@
     function renderPhotos() {
       const model = catalog[activeModel];
       const color = model.colors[activeColor];
-      selectionTitle.textContent = `${model.label} — ${color.label}`;
-      selectionSummary.textContent = `${color.sources} source ${color.sources === 1 ? "photo" : "photos"} · 4 generated views`;
-      sourceCount.textContent = `${color.sources} ${color.sources === 1 ? "photo" : "photos"}`;
-
-      const sources = Array.from({ length: color.sources }, (_, i) => ({
-        src: sourcePath(activeModel, activeColor, i + 1),
+      const sourcePhotos = color.sourcePhotos ?? Array.from({ length: color.sources }, (_, i) => ({
+        id: pad(i + 1),
         label: "Original",
-        number: i + 1,
-        alt: `${model.label}, ${color.label}, source photo ${i + 1}`,
+        caption: `Photo ${pad(i + 1)}`,
+        description: `source photo ${i + 1}`
+      }));
+      const sources = sourcePhotos.map(photo => ({
+        src: sourcePath(activeModel, activeColor, photo.id),
+        label: photo.label,
+        caption: photo.caption ?? photo.id,
+        alt: `${model.label}, ${color.label}, ${photo.description ?? photo.label.toLowerCase()}`,
         group: "Source photography"
       }));
 
       const results = resultViews.map(view => ({
-        src: resultPath(activeModel, activeColor, view.key),
+        src: resultPath(activeModel, activeColor, view.key, color.resultVersions?.[view.key] ?? 1),
         label: view.label,
         alt: `${model.label}, ${color.label}, generated ${view.label.toLowerCase()} view`,
         group: "Generated catalog views"
       }));
+
+      const photoLabel = sources.length === 1 ? "photo" : "photos";
+      selectionTitle.textContent = `${model.label} — ${color.label}`;
+      selectionSummary.textContent = `${sources.length} source ${photoLabel} · ${results.length} generated views`;
+      sourceCount.textContent = `${sources.length} ${photoLabel}`;
 
       lightboxItems = [...sources, ...results];
       sourceGrid.replaceChildren(...sources.map((item, i) => imageCard(item, i, "source")));

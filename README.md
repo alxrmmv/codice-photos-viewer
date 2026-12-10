@@ -6,6 +6,15 @@ generated front, rear, three-quarter, and detail views.
 Only web-ready viewer files are stored in this repository. Raw photography and
 other production assets remain outside the public Git history.
 
+## Generating catalog photos
+
+Use the original camera photos as the only image references for every generation
+pass. Crops or rotated copies of those originals can help the model read labels
+or see hardware. Keep previously generated images out of the model inputs,
+including as lighting, color, or composition references. Describe those choices
+in the prompt and check the result against the originals at full resolution.
+Use ordinary cropping, padding, or resizing for aspect-ratio changes.
+
 ## Local preview
 
 ```bash
